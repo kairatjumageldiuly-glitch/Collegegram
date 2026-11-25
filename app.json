@@ -1,0 +1,60 @@
+{
+  "expo": {
+    "name": "Collegegram",
+    "slug": "collegegram",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/logo.png",
+    "scheme": "collegegram",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "icon": "./assets/images/logo.png",
+      "bundleIdentifier": "com.collegegram.app",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#E6F4FE",
+        "foregroundImage": "./assets/images/logo.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "com.collegegram.app"
+    },
+    "web": {
+      "output": "static",
+      "favicon": "./assets/images/logo.png"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#208AEF",
+          "image": "./assets/images/logo.png",
+          "imageWidth": 76
+        }
+      ],
+      "expo-secure-store",
+      "@clerk/expo",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Choose photos and videos for your Collegegram posts, stories, and profile.",
+          "cameraPermission": "Take photos for your Collegegram posts and stories.",
+          "microphonePermission": false
+        }
+      ],
+      "expo-video",
+      "expo-localization"
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    },
+    "extra": {
+      "router": {}
+    }
+  }
+}
