@@ -1,120 +1,124 @@
-# Welcome to your Expo app 👋
+# Collegegram
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Collegegram is an international social network for college students to connect, share posts, publish stories, discover other students, and communicate.
 
-## Get started
+## Languages
 
-1. Install dependencies
+The app supports **English** (the fallback and default for unsupported device languages), **Kazakh**, and **Russian**. On first launch it uses the device language when supported. A selection made in Edit Profile or Settings takes effect immediately and is saved with AsyncStorage for later launches.
 
-   ```bash
-   npm install
-   ```
+## Features
 
-2. Start the app
+- Clerk registration and sign-in, with authenticated app routes.
+- Student profiles with an optional College field, profile editing, and profiles visible to other members.
+- Home feed, search and Explore for posts and students.
+- Photo or video posts through New Post, plus separate photo Story publishing and viewing.
+- Likes, comments, and private chat.
+- Language selection in Edit Profile and Settings.
+- Settings for profile and account actions, including sign-out and account deletion requests.
+- Sentry error reporting, structured logs, a diagnostics test screen, and an in-app feedback form.
 
-   ```bash
-   npx expo start
-   ```
+Some Settings rows display an unavailable message; they are not implemented account, notification, or privacy controls.
 
-In the output, you'll find options to open the app in a
+## Technology
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+Versions below are declared in [`package.json`](package.json):
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+| Technology | Declared version | Role |
+| --- | --- | --- |
+| React Native | `0.86.3` | Mobile UI |
+| Expo SDK | `~57.0.21` (SDK 57) | App runtime and tooling |
+| Expo Router | `~57.0.20` | File-based routes and native tabs |
+| TypeScript | `~6.0.3` | Static type checks |
+| Clerk (`@clerk/expo`) | `^4.6.6` | Authentication |
+| Convex | `^1.45.0` | Backend and reactive data |
+| Sentry (`@sentry/react-native`) | `^8.26.0` | Error reporting, logs, and feedback |
+| i18next / react-i18next | `^27.2.2` / `^18.0.3` | Translations |
+| AsyncStorage | `2.2.0` | Saved language choice |
+| EAS Build | CLI requirement `>= 18.0.0` in [`eas.json`](eas.json) | Cloud builds |
 
-## Sentry
+## Local setup on Windows
 
-The app reports errors to the Collegegram Sentry project configured by environment variables. Initialization and the root
-error boundary are in `src/app/_layout.tsx`; `metro.config.js` and the Sentry Expo
-plugin in `app.json` configure build uploads. Structured logs are enabled; session
-replay and default PII collection are disabled.
+Use PowerShell:
 
-The app emits `Collegegram initialized` with a `platform` attribute when the root
-module initializes. Open Sentry's Logs view and search for that message to verify
-delivery after launching the app. Fast Refresh can emit it again during development.
-Add operation logs using the SDK directly, with consistent `snake_case` attributes:
-
-```ts
-import * as Sentry from '@sentry/react-native';
-
-Sentry.logger.info('Post published', { media_count: 2, duration_ms: 450 });
+```powershell
+git clone https://github.com/kairatjumageldiuly-glitch/Collegegram.git
+Set-Location Collegegram
+npm ci
+Copy-Item .env.example .env
+notepad .env
 ```
 
-Use `trace`, `debug`, `info`, `warn`, `error`, or `fatal` as appropriate. Include
-operation metadata rather than message contents, credentials, or personal data.
-Console output is not automatically forwarded to Sentry Logs by this setup.
+Fill in the Collegegram-specific variables listed in `.env.example` before starting Expo. The example file is a list of names and placeholders, not a source of working credentials. Ask a Collegegram project administrator for access to the correct development services. Do not copy credentials from Codexgram or another app.
 
-Open Profile → Settings → Diagnostics → Sentry test to generate synthetic feed
-timeouts, upload rejections, malformed responses, recovery logs, or all six log
-levels. Errors and logs carry `source: sentry_test`, `scenario`, and `test_run_id`;
-filter by `source:sentry_test` in Sentry and use the displayed run ID to correlate
-events. The test page stays available in builds and keeps native tabs visible.
-Tests do not change account data or intentionally crash the app. A successful
-queue flush does not confirm dashboard ingestion.
+Start the development server:
 
-Settings includes a **Share feedback** card and **Report a problem** action that
-open Sentry's feedback form. The form uses Collegegram colors, accepts an optional
-name and email, and submits to the project's User Feedback view. Its configuration
-lives in the root layout's `feedbackIntegration`; `Sentry.wrap` provides the modal.
-
-Set `SENTRY_AUTH_TOKEN` privately for source-map uploads in each approved build
-environment. Never put the token in app config or an `EXPO_PUBLIC_*` variable.
-
-Rebuild the development client after installing Sentry. For local native builds,
-run `npx expo prebuild` and then `npm run ios` or `npm run android`. EAS generates
-the native projects automatically.
-
-To verify delivery, temporarily call
-`Sentry.captureException(new Error('Collegegram Sentry smoke test'))` from a development
-screen and confirm it appears in the Collegegram Sentry project.
-Verify readable stack traces and symbol uploads with a release build.
-
-See the [Expo Sentry guide](https://docs.expo.dev/guides/using-sentry/) for build
-and EAS Update source-map upload instructions.
-
-## Backend isolation
-
-`app.config.js` requires Collegegram Clerk, Convex, Sentry, and EAS identifiers
-before Expo can start or build. The development, preview, and production EAS
-profiles select separate EAS environments; their values must be configured in
-the new Collegegram project before any build. Copy only variable names from
-`.env.example`; never reuse another application's credentials. Legal links remain
-unavailable until approved Collegegram HTTPS URLs are supplied.
-
-Demo seeding is disabled by default. It requires an explicit `dev:` deployment
-name, its matching cloud URL in both the local seed process and the Convex
-development deployment, and a real Collegegram profile username. Never set the
-seed allowlist on production.
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+```powershell
+npm run start:dev
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+This script runs `expo start --dev-client` for an installed development build. `npm start` runs the standard Expo server. The development server is needed for development builds; an EAS Preview build packages the JavaScript and runs without Metro.
 
-### Other setup steps
+Useful checks:
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+```powershell
+npm run typecheck
+npm test
+```
 
-## Learn more
+## Backend and environment
 
-To learn more about developing your project with Expo, look at the following resources:
+Collegegram uses its **own Clerk and Convex projects**. `app.config.js` validates the identifiers and URLs before Expo starts or builds. Set these names for local development and in the appropriate EAS environment for cloud builds:
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+| Variable name | Purpose |
+| --- | --- |
+| `EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY` | Collegegram Clerk client key |
+| `EXPO_PUBLIC_CONVEX_URL` | Convex cloud URL |
+| `EXPO_PUBLIC_CONVEX_SITE_URL` | Matching Convex site URL |
+| `EXPO_PUBLIC_SENTRY_DSN` | Collegegram Sentry client DSN |
+| `SENTRY_ORG`, `SENTRY_PROJECT` | Sentry build integration; project must be `collegegram` |
+| `COLLEGEGRAM_EAS_PROJECT_ID` | Existing Collegegram EAS project ID |
+| `EXPO_PUBLIC_PRIVACY_POLICY_URL`, `EXPO_PUBLIC_TERMS_OF_SERVICE_URL` | Optional approved HTTPS legal links |
 
-## Join the community
+`CONVEX_DEPLOYMENT` identifies the local Convex deployment. Backend administration also uses names such as `CLERK_JWT_ISSUER_DOMAIN` and `CONVEX_DEPLOY_KEY`; these are not client-side `EXPO_PUBLIC_*` variables. Keep cloud build variables in the selected EAS environment (`development`, `preview`, or `production`). Confirm that each environment points to the intended Collegegram services before building.
 
-Join our community of developers creating universal apps.
+## Android and iOS Preview builds
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+The repository is linked to the existing EAS project `@collegegram/collegegram` (project ID `575fb797-09cc-45b4-9214-765344ae9af8`). The `preview` profile in `eas.json` uses internal distribution and the EAS `preview` environment; it is not a development-client profile. Android internal distribution produces an installable APK. Existing Android signing credentials should be reused through EAS.
+
+```powershell
+npx eas-cli@latest build --platform android --profile preview
+npx eas-cli@latest build --platform ios --profile preview
+```
+
+The iOS command describes the configured Preview profile; **an iOS Preview build has not been verified for this project**. Distributing an iOS build to devices requires an Apple Developer account and appropriate signing and device provisioning.
+
+## Sentry diagnostics and feedback
+
+Sentry initializes in `src/app/_layout.tsx` with structured logs and the feedback integration. The Sentry Expo plugin is added by `app.config.js`, and `metro.config.js` configures source-map integration. Default PII collection is disabled.
+
+Open **Profile → Settings → Diagnostics → Sentry test** to generate synthetic errors and logs. The screen displays a run ID; filter Sentry events by `source:sentry_test` and correlate them with `test_run_id`. The test scenarios do not intentionally modify account data or crash the app. **A successful local queue flush only means the SDK sent its queue; it does not prove that Sentry ingested or displayed the events.** Check the Sentry dashboard for actual delivery.
+
+Settings also offers **Share feedback** and **Report a problem**, which open Sentry's in-app feedback form. The form has optional name and email fields. Release source-map uploads require a valid private `SENTRY_AUTH_TOKEN` in the relevant build environment.
+
+## Security
+
+- Never commit `.env`, `.env.local`, credentials, private keys, or Keystores. The repository ignore rules exclude local environment files.
+- Never expose `CLERK_SECRET_KEY`, `SENTRY_AUTH_TOKEN`, or `CONVEX_DEPLOY_KEY` in code, logs, screenshots, or documentation values.
+- Keep `SENTRY_AUTH_TOKEN` outside all `EXPO_PUBLIC_*` variables; those variables are bundled into the client app.
+- Use Collegegram-only credentials. Never reuse Codexgram credentials.
+- Never run development seed operations against Production. Seed scripts require an explicitly approved Collegegram Development deployment.
+
+## Project layout
+
+| Path | Purpose |
+| --- | --- |
+| `src/app/` | Expo Router routes, including native tabs, settings, post and Story composers, chats, and member profiles |
+| `src/components/` | Shared screens, layouts, controls, and live social UI |
+| `src/context/` | Client providers and session/feed/message state |
+| `src/hooks/` | Reusable application hooks |
+| `src/lib/` | Client configuration, data helpers, uploads, and form logic |
+| `src/locales/` | English, Kazakh, and Russian translations and language persistence |
+| `convex/` | Collegegram backend schema, functions, authentication configuration, and tests |
+| `assets/` | Bundled images and icons |
+| `scripts/` | Project scripts, including guarded demo seeding |
+| `app.json`, `app.config.js`, `eas.json` | Expo identity, validated runtime configuration, and EAS build profiles |
