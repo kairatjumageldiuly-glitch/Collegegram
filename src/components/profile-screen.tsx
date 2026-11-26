@@ -57,7 +57,7 @@ export function ProfileTab() {
       <StatusBar style="dark" />
       <ProfileHeader onSettings={() => setSheet('menu')} />
       <ScrollView contentInsetAdjustmentBehavior="automatic" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: insets.bottom + 100 }}>
-        <ProfileSummary avatar={<Pressable accessibilityRole="button" accessibilityLabel={i18n.t("extra.viewProfilePhoto")} onPress={() => setSheet('avatar')}><Image source={avatar} style={{ width: fs(108), height: fs(108), borderRadius: fs(54) }} /></Pressable>} username={username} name={name} bio={bio} onEdit={openEditor} onDiscover={() => setSheet('discover')} stats={[
+        <ProfileSummary avatar={<Pressable accessibilityRole="button" accessibilityLabel={i18n.t("extra.viewProfilePhoto")} onPress={() => setSheet('avatar')}><Image source={avatar} style={{ width: fs(108), height: fs(108), borderRadius: fs(54) }} /></Pressable>} username={username} name={name} bio={bio} college={edited?.college} onEdit={openEditor} onDiscover={() => setSheet('discover')} stats={[
           { label: 'Posts', count: isPreview ? 24 : posts.filter(post => post.id.startsWith('local-')).length, onPress: () => setPanel('posts') },
           { label: i18n.t("profile.followers"), count: isPreview ? 186 : 0, onPress: () => setSheet('followers') },
           { label: i18n.t("profile.following"), count: (isPreview ? 142 : 0) + followed.length, onPress: () => setSheet('following') },
@@ -67,7 +67,7 @@ export function ProfileTab() {
         {isPreview && <Text style={styles.demo}>{i18n.t("extra.fictionalDemoProfileSamplePhotos")}</Text>}
       </ScrollView>
       <Modal visible={sheet === 'edit'} animationType="slide" presentationStyle="fullScreen" onRequestClose={() => Alert.alert(i18n.t("extra.closeEditor"), i18n.t("extra.unsavedChangesWillBeLost"), [{ text: 'Keep editing', style: 'cancel' }, { text: i18n.t("common.discard"), style: 'destructive', onPress: () => setSheet(null) }])}>
-        {sheet === 'edit' && <EditProfileScreen initial={{ username, name, bio, website: edited?.website ?? (isPreview ? 'https://alexrivera.co' : ''), location: edited?.location ?? (isPreview ? 'San Francisco, CA' : ''), photoUri: edited?.photoUri }} avatar={isPreview && !edited?.photoUri ? require('../../assets/images/profile/edit-avatar.png') : avatar} onClose={() => setSheet(null)} onSave={profile => { setEdited(profile); setSheet(null); }} />}
+        {sheet === 'edit' && <EditProfileScreen initial={{ username, name, bio, website: edited?.website ?? (isPreview ? 'https://alexrivera.co' : ''), location: edited?.location ?? (isPreview ? 'San Francisco, CA' : ''), college: edited?.college ?? '', photoUri: edited?.photoUri }} avatar={isPreview && !edited?.photoUri ? require('../../assets/images/profile/edit-avatar.png') : avatar} onClose={() => setSheet(null)} onSave={profile => { setEdited(profile); setSheet(null); }} />}
       </Modal>
       <Modal visible={sheet !== null && sheet !== 'edit'} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setSheet(null)}>
         <KeyboardAvoidingView style={styles.sheet} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>

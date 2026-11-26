@@ -22,6 +22,7 @@ export function Composer({ story = false }: { story?: boolean }) {
   const [asset, setAsset] = useState<ImagePicker.ImagePickerAsset | null>(null); const [caption, setCaption] = useState('');
   const [phase, setPhase] = useState<'idle' | 'preparing' | 'uploading' | 'publishing'>('idle'); const [progress, setProgress] = useState(0); const [error, setError] = useState(''); const [picking, setPicking] = useState(false);
   const pickerBusy = useRef(false);
+  const scrollRef = useRef<ScrollView>(null);
   const uploadId = useRef<Id<'uploads'> | null>(null); const uploaded = useRef(false); const busy = useRef(false); const controller = useRef<AbortController | null>(null); const mounted = useRef(true);
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; controller.current?.abort(); }; }, []);
   function close() {
@@ -85,9 +86,9 @@ export function Composer({ story = false }: { story?: boolean }) {
     } catch (e) { if (mounted.current) setError(e instanceof Error && !(e as { data?: unknown }).data ? e.message : errorMessage(e)); }
     finally { busy.current = false; if (mounted.current) setPhase('idle'); }
   }
-  return <KeyboardAvoidingView style={[ui.screen, { paddingTop: insets.top }]} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+  return <KeyboardAvoidingView style={[ui.screen, { paddingTop: insets.top }]} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
     <View style={ui.header}><Pressable accessibilityRole="button" accessibilityLabel={i18n.t("extra.closeComposer")} disabled={picking} onPress={close} style={ui.round}><FeedIcon name="close" /></Pressable><Text style={[ui.title, { flex: 1 }]}>{story ? i18n.t("extra.newStory") : i18n.t("extra.newPost")}</Text><Pressable disabled={phase !== 'idle' || picking || !asset} style={[ui.button, (!asset || phase !== 'idle') && ui.disabled]} onPress={() => void submit()}><Text style={ui.buttonText}>{i18n.t("extra.publish")}</Text></Pressable></View>
-    <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 20, gap: 18, paddingBottom: insets.bottom + 30 }}>
+    <ScrollView ref={scrollRef} keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 20, gap: 18, paddingBottom: insets.bottom + 30 }}>
       <Pressable disabled={phase !== 'idle' || picking} onPress={() => void pick()} style={{ backgroundColor: '#EEF3FA', borderRadius: 22, minHeight: 260, justifyContent: 'center', alignItems: 'center', overflow: 'hidden' }}>
         {asset?.type !== 'video' && asset ? <Image source={{ uri: asset.uri }} style={{ width: '100%', aspectRatio: 1 }} contentFit="contain" /> : <View style={{ padding: 30, gap: 14, alignItems: 'center' }}><FeedIcon name="camera" size={40} color="#087EFF" /><Text style={ui.text}>{asset ? `Video selected · ${Math.round((asset.duration ?? 0) / 1000)} seconds` : story ? i18n.t("extra.chooseAPhoto") : i18n.t("extra.chooseAPhotoOrVideo")}</Text><Text style={ui.link}>{picking ? 'Opening…' : asset ? i18n.t("extra.changeMedia") : i18n.t("extra.openPhotoLibrary")}</Text></View>}
       </Pressable>
@@ -97,7 +98,7 @@ export function Composer({ story = false }: { story?: boolean }) {
       </View>
       <Text style={ui.muted}>{story ? i18n.t("extra.shareAPhotoFor24HoursVisible") : i18n.t("extra.onePhotoUpTo10MbOr")}</Text>
       {!story && <>
-        <TextInput accessibilityLabel={i18n.t("extra.postCaption")} placeholder={i18n.t("extra.writeACaption")} value={caption} onChangeText={setCaption} editable={phase === 'idle'} multiline maxLength={2200} style={[ui.input, { minHeight: 120, textAlignVertical: 'top' }]} />
+        <TextInput accessibilityLabel={i18n.t("extra.postCaption")} placeholder={i18n.t("extra.writeACaption")} placeholderTextColor="#7C879F" selectionColor="#087EFF" value={caption} onChangeText={setCaption} onFocus={() => setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 250)} editable={phase === 'idle'} multiline maxLength={2200} style={[ui.input, { minHeight: 120, textAlignVertical: 'top', color: '#0D1529', backgroundColor: '#F2F4F8' }]} />
         <Text style={[ui.muted, { textAlign: 'right' }]}>{caption.length}/2200</Text>
       </>}
       {phase !== 'idle' && <View style={{ gap: 10 }}><ActivityIndicator color="#087EFF" /><Text accessibilityLiveRegion="polite" style={ui.muted}>{phase === 'uploading' ? `Uploading ${Math.round(progress * 100)}%` : phase === 'publishing' ? 'Publishing…' : i18n.t("extra.preparingMedia")} {i18n.t("extra.keepThisScreenOpen")}</Text><View style={{ height: 5, backgroundColor: '#E5EDF7', borderRadius: 4 }}><View style={{ height: 5, backgroundColor: '#087EFF', borderRadius: 4, width: `${progress * 100}%` }} /></View></View>}

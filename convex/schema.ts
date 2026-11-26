@@ -25,7 +25,7 @@ export default defineSchema({
     deletionRequested: v.optional(v.boolean()), isDemo: v.optional(v.boolean()), seedKey: v.optional(v.string()),
     tokenIdentifier: v.string(), username: v.string(), name: v.string(), bio: v.string(),
     avatarUrl: v.optional(v.string()), avatarId: v.optional(v.id('_storage')), avatarUpdatedAt: v.optional(v.number()),
-    website: v.string(), location: v.string(), searchText: v.string(),
+    website: v.string(), location: v.string(), college: v.optional(v.string()), searchText: v.string(),
     postsCount: v.number(), followersCount: v.number(), followingCount: v.number(),
   }).index('by_seedKey', ['seedKey']).index('by_tokenIdentifier', ['tokenIdentifier']).index('by_username', ['username'])
     .searchIndex('search_profiles', { searchField: 'searchText' }),

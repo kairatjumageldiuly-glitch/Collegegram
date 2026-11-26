@@ -21,7 +21,7 @@ export function ProfileHeader({ onSettings, back = false }: { onSettings: () => 
     <Pressable accessibilityRole="button" accessibilityLabel={i18n.t("settings.title")} onPress={onSettings} style={{ minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' }}><FeedIcon name="settings" size={23 * s} /></Pressable>
   </View>;
 }
-export function ProfileSummary({ avatar, username, name, bio, stats, onEdit, onDiscover, children }: { avatar: ReactNode; username: string; name: string; bio: string; stats: { label: string; count: number; onPress: () => void }[]; onEdit?: () => void; onDiscover?: () => void; children?: ReactNode }) {
+export function ProfileSummary({ avatar, username, name, bio, college, stats, onEdit, onDiscover, children }: { avatar: ReactNode; username: string; name: string; bio: string; college?: string | null; stats: { label: string; count: number; onPress: () => void }[]; onEdit?: () => void; onDiscover?: () => void; children?: ReactNode }) {
   useTranslation();
   const { s, v } = useProfileScale();
   return <View style={{ paddingHorizontal: 20 * s }}>
@@ -31,6 +31,7 @@ export function ProfileSummary({ avatar, username, name, bio, stats, onEdit, onD
     </View>
     <Text style={{ marginTop: 4 * v, fontSize: 17 * s, lineHeight: 22 * v, fontWeight: '700', color: '#0D1529', letterSpacing: -0.5 }}>{username}</Text>
     {!!name && <Text style={{ fontSize: 14 * s, lineHeight: 21 * v, color: '#7E88A2' }}>{name}</Text>}
+    {!!college && <Text style={{ fontSize: 13.5 * s, lineHeight: 18 * v, color: '#0D1529', marginTop: 3 * v }}>{i18n.t('profile.college')}: {college}</Text>}
     {!!bio && <Text style={{ fontSize: 13.5 * s, lineHeight: 18 * v, color: '#0D1529', marginTop: 3 * v, letterSpacing: -0.15 }}>{bio}</Text>}
     {onEdit && <View style={{ flexDirection: 'row', gap: 8 * s, height: Math.max(44, 41 * v), marginTop: 16 * v }}>
       <Pressable accessibilityRole="button" onPress={onEdit} style={{ flex: 1, borderRadius: 14 * s, backgroundColor: '#F0F3F7', borderWidth: 1, borderColor: '#E6EAF1', alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: '#0D1529', fontSize: 14 * s, fontWeight: '600', letterSpacing: -0.2 }}>{i18n.t("profile.edit")}</Text></Pressable>

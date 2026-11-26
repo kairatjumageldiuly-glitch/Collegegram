@@ -1,9 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import i18n from '@/locales';
-import { useClerk } from '@clerk/expo';
 import { useMutation, usePaginatedQuery, useQuery } from 'convex/react';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, FlatList, Modal, Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useBackendToken, useProfile } from '@/context/social-context';
@@ -16,7 +15,6 @@ import { FollowButton } from './post-card';
 import { ConnectionStatus, LoadMore, ui } from './ui';
 import { ProfileHeader, ProfileSummary, ProfileGalleryTabs, useProfileScale, type ProfilePanel } from '../profile-layout';
 import { FeedIcon } from '../feed-icon';
-import { SettingsScreen } from '../settings-screen';
 
 export function OwnProfile() {
   useTranslation(); const me = useProfile(); return <MemberProfile id={me._id} />; }
@@ -24,20 +22,20 @@ export function MemberRoute() {
   useTranslation(); const { id } = useLocalSearchParams<{ id: Id<'profiles'> }>(); return <MemberProfile id={id} back />; }
 function MemberProfile({ id, back = false }: { id: Id<'profiles'>; back?: boolean }) {
   useTranslation();
+  const { settingsSection } = useLocalSearchParams<{ settingsSection?: string }>();
   const profile = useQuery(api.profiles.get, { id }); const posts = usePaginatedQuery(api.posts.list, { feed: 'profile', profileId: id }, { initialNumItems: 21 });
   const startChat = useMutation(api.messaging.start);
-  const deleteAccount = useMutation(api.accounts.requestDeletion);
-  const router = useRouter(); const { signOut } = useClerk(); const { s, v, width, insets } = useProfileScale();
-  const [sheet, setSheet] = useState<'followers' | 'following' | 'edit' | 'settings' | null>(null);
+  const router = useRouter(); const { s, v, width, insets } = useProfileScale();
+  const [sheet, setSheet] = useState<'followers' | 'following' | 'edit' | null>(null);
   const [panel, setPanel] = useState<ProfilePanel>('posts');
+  useEffect(() => { if (settingsSection === 'saved') setPanel('saved'); }, [settingsSection]);
   const gallery = panel === 'posts' ? posts.results : panel === 'videos' ? posts.results.filter(post => post.kind === 'video') : [];
   const hasPostFeed = panel === 'posts' || panel === 'videos';
-  if (sheet === 'settings') return <SettingsScreen accountName={profile?.username ?? i18n.t("extra.yourAccount")} onClose={() => setSheet(null)} onEdit={() => setSheet('edit')} onSaved={() => { setPanel('saved'); setSheet(null); }} onSignOut={signOut} onDelete={() => deleteAccount({})} />;
   return <View style={[ui.screen, { paddingTop: Math.max(40, insets.top - 9) }]}>
-    <ProfileHeader back={back} onSettings={() => setSheet('settings')} /><ConnectionStatus />
+    <ProfileHeader back={back} onSettings={() => router.push('/settings')} /><ConnectionStatus />
     {!profile ? profile === undefined ? <ActivityIndicator color="#087EFF" /> : <View style={ui.center}><Text style={ui.title}>{i18n.t("extra.profileUnavailable")}</Text></View> : <>
       <FlatList data={gallery} numColumns={3} keyExtractor={item => item._id} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: insets.bottom + 100 }} columnWrapperStyle={{ gap: 4 * s, paddingHorizontal: 6 * s }} ListHeaderComponent={<>
-        <ProfileSummary avatar={<Avatar profile={profile} size={108 * s} />} username={profile.username} name={profile.name} bio={profile.bio}
+        <ProfileSummary avatar={<Avatar profile={profile} size={108 * s} />} username={profile.username} name={profile.name} bio={profile.bio} college={profile.college}
           onEdit={profile.isOwn ? () => setSheet('edit') : undefined} onDiscover={() => router.navigate('/explore')}
           stats={[
             { label: i18n.t('profile.posts'), count: profile.postsCount, onPress: () => setPanel('posts') },
@@ -65,11 +63,11 @@ function Connections({ profileId, kind, close }: { profileId: Id<'profiles'>; ki
   const result = usePaginatedQuery(api.social.connections, { profileId, kind }, { initialNumItems: 20 }); const router = useRouter(); const insets = useSafeAreaInsets();
   return <View style={[ui.screen, { paddingTop: insets.top }]}><View style={ui.header}><Text style={[ui.title, { flex: 1 }]}>{kind === 'followers' ? i18n.t("profile.followers") : i18n.t("profile.following")}</Text><Pressable onPress={close} style={{ padding: 10 }}><Text style={ui.link}>{i18n.t("extra.done")}</Text></Pressable></View><FlatList data={result.results} keyExtractor={item => item._id} renderItem={({ item }) => <View style={{ flexDirection: 'row', alignItems: 'center', padding: 16, gap: 12 }}><Pressable onPress={() => { close(); router.push({ pathname: '/member/[id]', params: { id: item._id } }); }}><Avatar profile={item} size={48} /></Pressable><Pressable style={{ flex: 1 }} onPress={() => { close(); router.push({ pathname: '/member/[id]', params: { id: item._id } }); }}><Text style={ui.text}>{item.username}</Text><Text style={ui.muted}>{item.name}</Text></Pressable><FollowButton profile={item} /></View>} ListEmptyComponent={result.status !== 'LoadingFirstPage' ? <Text style={[ui.muted, { padding: 24 }]}>{kind === 'followers' ? i18n.t('profile.noFollowers') : i18n.t('profile.noFollowing')}</Text> : null} ListFooterComponent={<LoadMore status={result.status} loadMore={result.loadMore} />} /></View>;
 }
-function LiveEdit({ profile, close }: { profile: SocialProfile; close: () => void }) {
+export function LiveEdit({ profile, close }: { profile: SocialProfile; close: () => void }) {
   useTranslation();
   const update = useMutation(api.profiles.update); const begin = useMutation(api.uploads.begin); const setAvatar = useMutation(api.uploads.setAvatar); const cancel = useMutation(api.uploads.cancel); const getToken = useBackendToken();
   const { source } = useMediaSource(profile._id, 'avatar', profile.hasAvatar, profile.avatarVersion); const [saving, setSaving] = useState(false);
-  const initial: ProfileDraft = { username: profile.username, name: profile.name, bio: profile.bio, website: profile.website, location: profile.location, photoUri: '' };
+  const initial: ProfileDraft = { username: profile.username, name: profile.name, bio: profile.bio, website: profile.website, location: profile.location, college: profile.college ?? '', photoUri: '' };
   async function save(draft: ProfileDraft) {
     if (saving) return; setSaving(true); let uploadId: Id<'uploads'> | null = null;
     try {
@@ -81,7 +79,7 @@ function LiveEdit({ profile, close }: { profile: SocialProfile; close: () => voi
         uploadId = await begin({ purpose: 'avatar', kind: 'image', width: 1, height: 1 });
         await sendUpload(uploadId, blob, token, () => {});
       }
-      await update({ username: draft.username, name: draft.name, bio: draft.bio, website: draft.website, location: draft.location });
+      await update({ username: draft.username, name: draft.name, bio: draft.bio, website: draft.website, location: draft.location, college: draft.college });
       if (uploadId) { await setAvatar({ uploadId }); uploadId = null; }
       close();
     } catch (e) { Alert.alert(i18n.t("extra.couldNotSaveProfile"), errorMessage(e)); }

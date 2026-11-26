@@ -27,11 +27,13 @@ export const create = mutation({ args: { username: v.string(), name: v.string() 
     avatarUrl: typeof identity.pictureUrl === 'string' && identity.pictureUrl.startsWith('https://') ? identity.pictureUrl : undefined,
     postsCount: 0, followersCount: 0, followingCount: 0 });
 }});
-export const update = mutation({ args: { username: v.string(), name: v.string(), bio: v.string(), website: v.string(), location: v.string() }, returns: v.null(), handler: async (ctx, args) => {
+export const update = mutation({ args: { username: v.string(), name: v.string(), bio: v.string(), website: v.string(), location: v.string(), college: v.optional(v.string()) }, returns: v.null(), handler: async (ctx, args) => {
   const me = await requireProfile(ctx); const fields = normalize(args.username, args.name, args.bio, args.website, args.location);
   const taken = await ctx.db.query('profiles').withIndex('by_username', q => q.eq('username', fields.username)).unique();
   if (taken && taken._id !== me._id) throw new ConvexError('That username is already taken.');
-  await ctx.db.patch('profiles', me._id, fields); return null;
+  const college = args.college?.trim();
+  if (college && college.length > 100) throw new ConvexError('College must be 100 characters or fewer.');
+  await ctx.db.patch('profiles', me._id, { ...fields, ...(args.college !== undefined ? { college: college || undefined } : {}) }); return null;
 }});
 export const get = query({ args: { id: v.id('profiles') }, returns: v.union(profileView, v.null()), handler: async (ctx, args) => {
   const me = await requireProfile(ctx); const profile = await ctx.db.get('profiles', args.id);

@@ -31,6 +31,8 @@ type Env = {
   readonly CONVEX_CLOUD_URL: string;
   readonly CONVEX_SITE_URL: string;
   readonly CLERK_SECRET_KEY: string | undefined;
+  readonly COLLEGEGRAM_SEED_CLOUD_URL: string | undefined;
+  readonly COLLEGEGRAM_SEED_DEPLOYMENT: string | undefined;
 };
 
 /**

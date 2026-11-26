@@ -31,6 +31,24 @@ test('profiles are idempotent, normalized, unique and do not expose Clerk identi
   const foreignIssuer = t.withIdentity({ subject: 'alice', tokenIdentifier: 'https://different.test|alice' });
   expect(await foreignIssuer.query(api.profiles.me, {})).toBeNull();
 });
+
+test('college is optional, persists, is public, and respects the length limit', async () => {
+  const { alice, bob, aliceId, bobId } = await setup();
+  expect((await alice.query(api.profiles.me, {}))?.college).toBeNull();
+  expect((await bob.query(api.profiles.get, { id: aliceId }))?.college).toBeNull();
+  await alice.mutation(api.profiles.update, { username: 'alice', name: 'Alice', bio: '', website: '', location: '', college: '  Atyrau Industrial College  ' });
+  expect((await alice.query(api.profiles.me, {}))?.college).toBe('Atyrau Industrial College');
+  expect((await bob.query(api.profiles.get, { id: aliceId }))?.college).toBe('Atyrau Industrial College');
+  await expect(alice.mutation(api.profiles.update, { username: 'alice', name: 'Alice', bio: '', website: '', location: '', college: 'x'.repeat(101) })).rejects.toThrow('100');
+  expect((await alice.query(api.profiles.me, {}))?.college).toBe('Atyrau Industrial College');
+  for (const college of ['Атырауский индустриальный колледж', 'Атырау индустриялық колледжі']) {
+    await alice.mutation(api.profiles.update, { username: 'alice', name: 'Alice', bio: '', website: '', location: '', college });
+    expect((await bob.query(api.profiles.get, { id: aliceId }))?.college).toBe(college);
+  }
+  await alice.mutation(api.profiles.update, { username: 'alice', name: 'Alice', bio: '', website: '', location: '', college: '' });
+  expect((await alice.query(api.profiles.me, {}))?.college).toBeNull();
+  expect((await alice.query(api.profiles.get, { id: bobId }))?.college).toBeNull();
+});
 test('upload, publication retry, feed scope, likes and follows work across two users', async () => {
   const { t, alice, bob, aliceId, bobId } = await setup(); const { uploadId, postId } = await uploadPost(alice);
   expect(await alice.mutation(api.posts.publish, { uploadId, caption: 'retry' })).toBe(postId);

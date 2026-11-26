@@ -5,14 +5,14 @@ import { mediaKind } from '../schema';
 
 export const profileView = v.object({
   _id: v.id('profiles'), isDemo: v.boolean(), username: v.string(), name: v.string(), bio: v.string(),
-  avatarUrl: v.union(v.string(), v.null()), hasAvatar: v.boolean(), avatarVersion: v.number(), website: v.string(), location: v.string(),
+  avatarUrl: v.union(v.string(), v.null()), hasAvatar: v.boolean(), avatarVersion: v.number(), website: v.string(), location: v.string(), college: v.union(v.string(), v.null()),
   postsCount: v.number(), followersCount: v.number(), followingCount: v.number(), isFollowing: v.boolean(), isOwn: v.boolean(),
 });
 export async function publicProfile(ctx: QueryCtx, profile: Doc<'profiles'>, me: Doc<'profiles'> | null) {
   const followed = me && me._id !== profile._id
     ? await ctx.db.query('follows').withIndex('by_followerId_and_followingId', q => q.eq('followerId', me._id).eq('followingId', profile._id)).unique() : null;
   return { _id: profile._id, isDemo: profile.isDemo ?? false, username: profile.username, name: profile.name, bio: profile.bio,
-    avatarUrl: profile.avatarUrl ?? null, hasAvatar: !!profile.avatarId, avatarVersion: profile.avatarUpdatedAt ?? 0, website: profile.website, location: profile.location,
+    avatarUrl: profile.avatarUrl ?? null, hasAvatar: !!profile.avatarId, avatarVersion: profile.avatarUpdatedAt ?? 0, website: profile.website, location: profile.location, college: profile.college ?? null,
     postsCount: profile.postsCount, followersCount: profile.followersCount, followingCount: profile.followingCount,
     isFollowing: !!followed, isOwn: me?._id === profile._id };
 }

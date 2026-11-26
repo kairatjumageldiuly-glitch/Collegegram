@@ -29,9 +29,15 @@ export function useMediaSource(id: string, kind: 'post' | 'avatar' | 'story', en
 }
 export function Avatar({ profile, size = 40 }: { profile: SocialProfile; size?: number }) {
   useTranslation();
-  const { source } = useMediaSource(profile._id, 'avatar', profile.hasAvatar, profile.avatarVersion);
-  const photo: ImageSource | undefined = profile.hasAvatar ? source ?? undefined : profile.avatarUrl ? { uri: profile.avatarUrl } : undefined;
-  return photo ? <Image source={photo} cachePolicy="none" style={{ width: size, height: size, borderRadius: size / 2 }} /> : <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: '#E8F1FF', alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: '#087EFF', fontWeight: '700', fontSize: size * 0.4 }}>{profile.name[0]?.toUpperCase()}</Text></View>;
+  const { source, error } = useMediaSource(profile._id, 'avatar', profile.hasAvatar, profile.avatarVersion);
+  const [failedSource, setFailedSource] = useState('');
+  const avatarUrl = profile.avatarUrl?.trim();
+  const photo: ImageSource | undefined = profile.hasAvatar ? (error ? undefined : source ?? undefined) : avatarUrl ? { uri: avatarUrl } : undefined;
+  const sourceKey = profile.hasAvatar ? `${profile._id}:${profile.avatarVersion}` : avatarUrl ?? '';
+  return <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: '#E8F1FF', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+    <Text style={{ color: '#087EFF', fontWeight: '700', fontSize: size * 0.4 }}>{(profile.name.trim()[0] ?? profile.username[0] ?? '?').toUpperCase()}</Text>
+    {photo && failedSource !== sourceKey && <Image source={photo} cachePolicy="none" onError={() => setFailedSource(sourceKey)} style={{ position: 'absolute', width: size, height: size, borderRadius: size / 2 }} />}
+  </View>;
 }
 export function PostMedia({ post, visible = false, thumbnail = false, aspectRatio: requestedAspectRatio }: { post: SocialPost; visible?: boolean; thumbnail?: boolean; aspectRatio?: number }) {
   useTranslation();

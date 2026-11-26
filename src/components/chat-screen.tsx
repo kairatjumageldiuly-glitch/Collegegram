@@ -27,17 +27,20 @@ export function ChatScreen({ onBack, messages, setMessages, peer, onSend, before
   useTranslation();
   const [draft, setDraft] = useState('');
   const [keyboardVisible, setKeyboardVisible] = useState(false);
+  const scrollRef = useRef<ScrollView>(null);
+  const shouldScroll = useRef(false);
+  const nearBottom = useRef(true);
   useEffect(() => {
-    const show = Keyboard.addListener(Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow', () => setKeyboardVisible(true));
+    const show = Keyboard.addListener(Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow', () => {
+      setKeyboardVisible(true);
+      if (nearBottom.current) requestAnimationFrame(() => scrollRef.current?.scrollToEnd({ animated: true }));
+    });
     const hide = Keyboard.addListener(Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide', () => setKeyboardVisible(false));
     return () => { show.remove(); hide.remove(); };
   }, []);
   const [attachment, setAttachment] = useState<string>();
   const [picking, setPicking] = useState(false);
   const [viewer, setViewer] = useState<ImageSource | null>(null);
-  const scrollRef = useRef<ScrollView>(null);
-  const shouldScroll = useRef(false);
-  const nearBottom = useRef(true);
   const lastId = messages.at(-1)?.id;
   useEffect(() => {
     if (!live || !lastId || !nearBottom.current) return;
@@ -70,7 +73,7 @@ export function ChatScreen({ onBack, messages, setMessages, peer, onSend, before
     } catch { Alert.alert(i18n.t("extra.unableToOpenPhotos"), i18n.t("extra.pleaseTryAgain")); }
     finally { pickerBusy.current = false; setPicking(false); }
   }
-  return <KeyboardAvoidingView style={[styles.screen, { paddingTop: insets.top }]} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+  return <KeyboardAvoidingView style={[styles.screen, { paddingTop: insets.top }]} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
     <StatusBar style="dark" />
     <View style={[styles.header, { height: 62 * v, paddingBottom: 8 * v, paddingHorizontal: fs(12), gap: fs(12) }]}>
       <Pressable accessibilityRole="button" accessibilityLabel={i18n.t("messages.back")} onPress={onBack} hitSlop={10}><FeedIcon name="back" size={fs(20)} /></Pressable>
@@ -80,7 +83,7 @@ export function ChatScreen({ onBack, messages, setMessages, peer, onSend, before
       <Pressable accessibilityRole="button" accessibilityLabel={i18n.t("extra.videoCall")} onPress={() => Alert.alert(i18n.t("extra.videoCalls"), i18n.t("extra.videoCallingIsNotAvailableYet"))} hitSlop={8} style={{ marginLeft: fs(8) }}><FeedIcon name="video-call" size={fs(22)} color="#090E29" /></Pressable>
       <Pressable accessibilityRole="button" accessibilityLabel={i18n.t("extra.chatOptions")} onPress={() => Alert.alert(i18n.t("extra.chatOptions"), live ? i18n.t("extra.onlyYouAndThisMemberCanAccess") : i18n.t("extra.thisIsALocalDemoConversationOnline"))} style={{ marginLeft: fs(6) }} hitSlop={8}><Text style={{ color: '#090E29', fontSize: fs(19), fontWeight: '700', letterSpacing: 1 }}>•••</Text></Pressable>
     </View>
-    <ScrollView ref={scrollRef} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" showsVerticalScrollIndicator={false} scrollEventThrottle={100} onScroll={event => { const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent; nearBottom.current = contentOffset.y + layoutMeasurement.height >= contentSize.height - 40; onAtBottom?.(nearBottom.current); }} onContentSizeChange={() => { if (shouldScroll.current) { scrollRef.current?.scrollToEnd({ animated: true }); shouldScroll.current = false; } }} maintainVisibleContentPosition={live ? { minIndexForVisible: 1 } : undefined} contentContainerStyle={{ paddingHorizontal: fs(11), paddingBottom: 10 * v }}>
+    <ScrollView ref={scrollRef} keyboardShouldPersistTaps="handled" keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'} onLayout={() => { if (keyboardVisible && nearBottom.current) requestAnimationFrame(() => scrollRef.current?.scrollToEnd({ animated: true })); }} showsVerticalScrollIndicator={false} scrollEventThrottle={100} onScroll={event => { const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent; nearBottom.current = contentOffset.y + layoutMeasurement.height >= contentSize.height - 40; onAtBottom?.(nearBottom.current); }} onContentSizeChange={() => { if (shouldScroll.current) { scrollRef.current?.scrollToEnd({ animated: true }); shouldScroll.current = false; } }} maintainVisibleContentPosition={live ? { minIndexForVisible: 1 } : undefined} contentContainerStyle={{ paddingHorizontal: fs(11), paddingBottom: 10 * v }}>
       <Text style={{ color: '#8990A8', fontSize: fs(11), textAlign: 'center', marginTop: 12 * v, marginBottom: 10 * v }}>{live ? i18n.t("messages.title") : i18n.t("common.today")}</Text>
       {beforeMessages}
       {messages.map(message => <View key={message.id} style={{ marginBottom: 4.5 * v, alignItems: message.outgoing ? 'flex-end' : 'flex-start' }}>
@@ -98,7 +101,7 @@ export function ChatScreen({ onBack, messages, setMessages, peer, onSend, before
     {attachment && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 10 }}><Image source={{ uri: attachment }} style={{ width: 58, height: 58, borderRadius: 10 }} /><Text style={{ flex: 1, color: '#7F89A4' }}>{i18n.t("extra.photoReadyToSend")}</Text><Pressable accessibilityRole="button" accessibilityLabel={i18n.t("extra.removeAttachment")} onPress={() => setAttachment(undefined)} style={{ padding: 10 }}><FeedIcon name="close" /></Pressable></View>}
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: fs(9), paddingHorizontal: fs(11), paddingTop: 7 * v, paddingBottom: keyboardVisible ? 8 : Math.max(Math.min(insets.bottom, 34), 12) }}>
       <Pressable accessibilityRole="button" accessibilityLabel={i18n.t("extra.addAttachment")} disabled={picking} onPress={() => void pickPhoto()} style={[styles.circle, { width: fs(45), height: fs(45) }]}><FeedIcon name="plus" size={fs(24)} /></Pressable>
-      <View style={[styles.inputWrap, { minHeight: fs(45), borderRadius: fs(25), paddingLeft: fs(15), paddingRight: fs(13), gap: fs(8) }]}><TextInput accessibilityLabel={i18n.t("common.message")} value={draft} onChangeText={setDraft} placeholder={i18n.t('messages.placeholder')} placeholderTextColor="#8A90A7" multiline maxLength={2000} onFocus={() => scrollRef.current?.scrollToEnd({ animated: true })} style={{ flex: 1, color: '#0C112D', fontSize: fs(14), paddingVertical: 10, maxHeight: 110 }} /><Pressable accessibilityRole="button" accessibilityLabel={i18n.t("extra.choosePhoto")} disabled={picking} onPress={() => void pickPhoto()} hitSlop={8}><FeedIcon name="photo" size={fs(22)} /></Pressable></View>
+      <View style={[styles.inputWrap, { minHeight: fs(45), borderRadius: fs(25), paddingLeft: fs(15), paddingRight: fs(13), gap: fs(8) }]}><TextInput accessibilityLabel={i18n.t("common.message")} value={draft} onChangeText={setDraft} placeholder={i18n.t('messages.placeholder')} placeholderTextColor="#8A90A7" selectionColor="#087EFF" multiline textAlignVertical="center" maxLength={2000} onFocus={() => scrollRef.current?.scrollToEnd({ animated: true })} style={{ flex: 1, color: '#0C112D', fontSize: fs(14), paddingVertical: 10, maxHeight: 110 }} /><Pressable accessibilityRole="button" accessibilityLabel={i18n.t("extra.choosePhoto")} disabled={picking} onPress={() => void pickPhoto()} hitSlop={8}><FeedIcon name="photo" size={fs(22)} /></Pressable></View>
       <Pressable accessibilityRole="button" accessibilityLabel={i18n.t("messages.send")} accessibilityState={{ disabled: !canSend }} disabled={!canSend} onPress={send} style={[styles.circle, { width: fs(46), height: fs(46), backgroundColor: '#087EFF' }]}><FeedIcon name="chat-send" size={fs(23)} color="white" /></Pressable>
     </View>
     <Modal visible={!!viewer} animationType="fade" presentationStyle="fullScreen" onRequestClose={() => setViewer(null)}><View style={{ flex: 1, backgroundColor: '#080D18', paddingTop: insets.top }}><Pressable accessibilityRole="button" accessibilityLabel={i18n.t("extra.closePhoto")} onPress={() => setViewer(null)} style={{ padding: 20, alignSelf: 'flex-end' }}><FeedIcon name="close" color="white" /></Pressable>{viewer && <Image source={viewer} contentFit="contain" style={{ flex: 1, marginBottom: insets.bottom }} />}</View></Modal>
