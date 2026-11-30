@@ -50,6 +50,8 @@ module.exports = () => {
   }
   return {
     ...base,
+    updates: { ...base.updates, url: `https://u.expo.dev/${projectId}` },
+    runtimeVersion: { policy: 'fingerprint' },
     plugins: [...base.plugins, ['@sentry/react-native/expo', { url: 'https://sentry.io/', project, organization }]],
     extra: { ...base.extra, eas: { projectId } },
   };
